@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DisasterGuard - Campus Safety & Disaster Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #d9534f;
+            --secondary-color: #292b2c;
+            --accent-color: #0275d8;
+            --light-bg: #f8f9fa;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-bg);
+            padding-bottom: 60px;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .hero-banner {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #fff;
+            padding: 40px 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .checklist-card {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            padding: 24px;
+        }
+
+        .btn-emergency {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: bold;
+            border: none;
+            transition: transform 0.2s;
+        }
+        .btn-emergency:hover {
+            transform: scale(1.03);
+            background-color: #c9302c;
+            color: white;
+        }
+
+        .status-badge {
+            font-size: 0.9rem;
+            padding: 6px 12px;
+            border-radius: 20px;
+        }
+
+        .chat-widget-btn {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: var(--accent-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            cursor: pointer;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+        .chat-widget-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .map-canvas {
+            width: 100%;
+            height: 350px;
+            background-color: #e9ecef;
+            border: 2px dashed #adb5bd;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
+        <div class="container">
+            <a class="navbar-brand text-danger" href="#">
+                <i class="fa-solid fa-shield-halved me-2"></i>DisasterGuard
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item"><a class="nav-link active" href="#home"><i class="fa-solid fa-house me-1"></i> Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#learn"><i class="fa-solid fa-book-open me-1"></i> Learning Hub</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#checklist"><i class="fa-solid fa-list-check me-1"></i> Checklist</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#map"><i class="fa-solid fa-map-location-dot me-1"></i> Evacuation Map</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#report"><i class="fa-solid fa-triangle-exclamation me-1"></i> Report Hazard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#admin"><i class="fa-solid fa-user-shield me-1"></i> Admin</a></li>
+                </ul>
+                <div class="d-flex align-items-center">
+                    <span class="badge bg-danger me-2"><i class="fa-solid fa-bell me-1"></i> System Normal</span>
+                    <select class="form-select form-select-sm" id="langSelect" style="width: auto;">
+                        <option value="en">English</option>
+                        <option value="ta">Tamil (தமிழ்)</option>
+                        <option value="hi">Hindi (हिंदी)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-4">
+        <section id="home">
+            <div class="hero-banner shadow-sm">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h1 class="fw-bold mb-2">Campus Safety & Emergency Hub</h1>
+                        <p class="lead mb-3">Empowering students, staff, and emergency response teams with real-time updates and proactive disaster education.</p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="#report" class="btn btn-emergency btn-lg"><i class="fa-solid fa-bullhorn me-2"></i>Report Incident</a>
+                            <a href="#map" class="btn btn-outline-light btn-lg"><i class="fa-solid fa-route me-2"></i>Find Safe Exit</a>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center mt-3 mt-md-0">
+                        <div class="p-3 bg-white text-dark rounded-3 shadow-sm">
+                            <h6 class="text-muted text-uppercase fw-bold mb-2"><i class="fa-solid fa-cloud-sun text-warning me-1"></i> Live Weather Alert</h6>
+                            <p class="h5 mb-1" id="weather-temp">28°C - Mild Rain</p>
+                            <small class="text-muted">Location: Campus Sector-A</small>
+                            <hr class="my-2">
+                            <a href="tel:112" class="btn btn-sm btn-danger w-100"><i class="fa-solid fa-phone me-1"></i> Call Campus Hotline (112)</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="learn" class="my-5">
+            <h3 class="fw-bold mb-3"><i class="fa-solid fa-graduation-cap text-primary me-2"></i>Disaster Preparedness Modules</h3>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card h-100 shadow-sm border-0">
+                        <div class="card-body">
+                            <div class="h2 text-danger mb-2"><i class="fa-solid fa-house-crack"></i></div>
+                            <h5 class="card-title fw-bold">Earthquakes</h5>
+                            <p class="card-text text-muted">Learn the "Drop, Cover, and Hold On" technique and structural safety measures.</p>
+                            <button class="btn btn-sm btn-outline-danger" onclick="openModule('Earthquake')">Launch Module</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 shadow-sm border-0">
+                        <div class="card-body">
+                            <div class="h2 text-primary mb-2"><i class="fa-solid fa-water"></i></div>
+                            <h5 class="card-title fw-bold">Floods</h5>
+                            <p class="card-text text-muted">Understanding high-water hazards, flash flood warnings, and evacuation paths.</p>
+                            <button class="btn btn-sm btn-outline-primary" onclick="openModule('Flood')">Launch Module</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 shadow-sm border-0">
+                        <div class="card-body">
+                            <div class="h2 text-warning mb-2"><i class="fa-solid fa-fire"></i></div>
+                            <h5 class="card-title fw-bold">Fire Safety</h5>
+                            <p class="card-text text-muted">Mastering fire extinguisher operation (PASS) and smoke evasion tactics.</p>
+                            <button class="btn btn-sm btn-outline-warning" onclick="openModule('Fire')">Launch Module</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="checklist" class="my-5">
+            <div class="checklist-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h4 class="fw-bold mb-0"><i class="fa-solid fa-list-check text-success me-2"></i>Emergency Preparedness Checklist</h4>
+                        <small class="text-muted">Check off supplies to evaluate your individual readiness rating.</small>
+                    </div>
+                    <span class="badge bg-success fs-6" id="readiness-score">0% Prepared</span>
+                </div>
+                <div class="progress mb-4" style="height: 12px;">
+                    <div id="readiness-bar" class="progress-bar bg-success" role="progressbar" style="width: 0%;"></div>
+                </div>
+                <div class="row g-3" id="checklist-items"></div>
+            </div>
+        </section>
+
+        <section id="map" class="my-5">
+            <h3 class="fw-bold mb-3"><i class="fa-solid fa-map-location-dot text-info me-2"></i>Campus Evacuation & Safe Zones</h3>
+            <div class="card shadow-sm border-0 p-3">
+                <div class="map-canvas" id="map-container">
+                    <i class="fa-solid fa-map-pin fa-3x text-secondary mb-2"></i>
+                    <p class="fw-bold text-secondary mb-1">Interactive Campus Route Map</p>
+                    <small class="text-muted">(OpenStreetMap / Indoor Navigation API Integration Layer)</small>
+                </div>
+                <div class="d-flex flex-wrap gap-3 mt-3">
+                    <span class="badge bg-danger"><i class="fa-solid fa-fire-extinguisher me-1"></i> Fire Extinguishers</span>
+                    <span class="badge bg-success"><i class="fa-solid fa-kit-medical me-1"></i> First Aid Rooms</span>
+                    <span class="badge bg-primary"><i class="fa-solid fa-person-walking-arrow-right me-1"></i> Safe Assembly Points</span>
+                </div>
+            </div>
+        </section>
+
+        <section id="report" class="my-5">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="card shadow-sm border-0 p-4">
+                        <h4 class="fw-bold mb-3 text-danger"><i class="fa-solid fa-triangle-exclamation me-2"></i>Report a Hazard or Emergency</h4>
+                        <form id="incidentForm">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Emergency Type</label>
+                                <select class="form-select" id="incidentType" required>
+                                    <option value="">Select Incident...</option>
+                                    <option value="fire">Fire Hazard</option>
+                                    <option value="medical">Medical Emergency</option>
+                                    <option value="flood">Water Leak / Flooding</option>
+                                    <option value="structural">Structural / Building Damage</option>
+                                    <option value="gas">Gas Leak / Chemical Spill</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Incident Description</label>
+                                <textarea class="form-textarea form-control" id="incidentDesc" rows="3" placeholder="Provide details like building number, floor, or specific risks..." required></textarea>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Attach Photo</label>
+                                    <input type="file" class="form-control" id="incidentPhoto" accept="image/*">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">GPS Coordinates</label>
+                                    <button type="button" class="btn btn-outline-secondary w-100" onclick="getLocation()">
+                                        <i class="fa-solid fa-location-crosshairs me-1"></i> <span id="location-status">Detect Location</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-danger w-100 fw-bold"><i class="fa-solid fa-paper-plane me-2"></i>Transmit Alert</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="admin" class="my-5">
+            <h3 class="fw-bold mb-3"><i class="fa-solid fa-user-shield text-dark me-2"></i>Admin Dashboard & Drills</h3>
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card shadow-sm border-0 p-3 h-100">
+                        <h5 class="fw-bold"><i class="fa-solid fa-stopwatch me-2 text-warning"></i>Schedule Disaster Drill</h5>
+                        <form id="drillForm" class="mt-2">
+                            <div class="mb-2">
+                                <input type="text" class="form-control" placeholder="Drill Title (e.g., Q3 Fire Drill)" required>
+                            </div>
+                            <div class="mb-2">
+                                <input type="datetime-local" class="form-control" required>
+                            </div>
+                            <button type="submit" class="btn btn-dark btn-sm w-100">Broadcast Drill Schedule</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card shadow-sm border-0 p-3 h-100">
+                        <h5 class="fw-bold"><i class="fa-solid fa-chart-line me-2 text-primary"></i>System Preparedness Status</h5>
+                        <ul class="list-group list-group-flush mt-2">
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Total Enrolled Students
+                                <span class="badge bg-primary rounded-pill">1,240</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Active Drills Completed
+                                <span class="badge bg-success rounded-pill">8</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Pending Hazard Reports
+                                <span class="badge bg-warning rounded-pill" id="pending-reports-count">0</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="chat-widget-btn" onclick="toggleChatModal()">
+        <i class="fa-solid fa-robot"></i>
+    </div>
+
+    <div class="modal fade" id="chatModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title"><i class="fa-solid fa-robot me-2"></i>Disaster Assistant AI</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" style="height: 300px; overflow-y: auto;" id="chatBody">
+                    <div class="alert alert-secondary p-2 mb-2">
+                        <strong>AI Assistant:</strong> Hello! Ask me anything about emergency procedures, first aid, or campus routes.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <div class="input-group">
+                        <input type="text" id="chatInput" class="form-control" placeholder="Ask a question (e.g., How to perform CPR?)...">
+                        <button class="btn btn-primary" onclick="sendChatMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const checklistItems = [
+            "First Aid Kit",
+            "Drinking Water (3-day supply)",
+            "Flashlight & Extra Batteries",
+            "Emergency Contact Directory",
+            "Essential Personal Medicines",
+            "Important Documents (Sealed)",
+            "Non-perishable Food Supplies",
+            "Whistle or Signal Device"
+        ];
+
+        let selectedLocation = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderChecklist();
+        });
+
+        function renderChecklist() {
+            const container = document.getElementById('checklist-items');
+            container.innerHTML = '';
+
+            checklistItems.forEach((item, index) => {
+                const col = document.createElement('div');
+                col.className = 'col-md-6';
+                col.innerHTML = `
+                    <div class="form-check p-2 border rounded">
+                        <input class="form-check-input ms-1" type="checkbox" id="item-${index}" onchange="updateScore()">
+                        <label class="form-check-label ms-2" for="item-${index}">${item}</label>
+                    </div>
+                `;
+                container.appendChild(col);
+            });
+        }
+
+        function updateScore() {
+            const checkboxes = document.querySelectorAll('#checklist-items input[type="checkbox"]');
+            let checkedCount = 0;
+            checkboxes.forEach(cb => { if(cb.checked) checkedCount++; });
+
+            const score = Math.round((checkedCount / checklistItems.length) * 100);
+            const scoreBadge = document.getElementById('readiness-score');
+            const scoreBar = document.getElementById('readiness-bar');
+
+            scoreBadge.innerText = `${score}% Prepared`;
+            scoreBar.style.width = `${score}%`;
+        }
+
+        function openModule(type) {
+            alert(`Opening educational module for: ${type}. Contains causes, warning signs, safety precautions, and quizzes.`);
+        }
+
+        function getLocation() {
+            const status = document.getElementById('location-status');
+            if (navigator.geolocation) {
+                status.innerText = "Locating...";
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        selectedLocation = {
+                            lat: position.coords.latitude,
+                            lng: position.coords.longitude
+                        };
+                        status.innerText = "Location Attached ✓";
+                    },
+                    () => {
+                        status.innerText = "Access Denied";
+                    }
+                );
+            } else {
+                status.innerText = "Not Supported";
+            }
+        }
+
+        document.getElementById('incidentForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const countElem = document.getElementById('pending-reports-count');
+            countElem.innerText = parseInt(countElem.innerText) + 1;
+            alert('Emergency hazard report successfully submitted to campus security!');
+            e.target.reset();
+            document.getElementById('location-status').innerText = "Detect Location";
+        });
+
+        function toggleChatModal() {
+            const chatModal = new bootstrap.Modal(document.getElementById('chatModal'));
+            chatModal.show();
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const chatBody = document.getElementById('chatBody');
+            const text = input.value.trim();
+
+            if (!text) return;
+
+            const userMsg = document.createElement('div');
+            userMsg.className = 'alert alert-primary p-2 mb-2 text-end';
+            userMsg.innerText = text;
+            chatBody.appendChild(userMsg);
+
+            input.value = '';
+
+            setTimeout(() => {
+                const aiMsg = document.createElement('div');
+                aiMsg.className = 'alert alert-secondary p-2 mb-2';
+                aiMsg.innerHTML = `<strong>AI Assistant:</strong> For safety during an event like "${text}", prioritize reaching designated assembly points and contacting campus emergency staff immediately.`;
+                chatBody.appendChild(aiMsg);
+                chatBody.scrollTop = chatBody.scrollHeight;
+            }, 600);
+        }
+    </script>
+</body>
+</html>
+const Incident = require('../models/Incident');
+
+// POST: Handle Incident Transmission
+exports.createIncident = async (req, res) => {
+    try {
+        const { type, description, location, photoUrl } = req.body;
+
+        // Auto-assign high priority for flooding / water leaks to prevent structural damage
+        let priority = 'Medium';
+        if (type === 'flood' || type === 'fire' || type === 'gas') {
+            priority = 'High';
+        }
+
+        // 1. Create Incident in DB
+        const newIncident = await Incident.create({
+            type,
+            description,
+            location,
+            photoUrl,
+            priority
+        });
+
+        // 2. Trigger Flooding Protocol (e.g., Notification Service)
+        if (type === 'flood') {
+            triggerFloodEmergencyProtocol(newIncident);
+        }
+
+        // 3. Return Success Response
+        res.status(201).json({
+            success: true,
+            message: 'Flood/Leak alert transmitted successfully.',
+            data: newIncident
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            error: error.message
+        });
+    }
+};
+
+// Helper function: Simulate emergency dispatch trigger
+function triggerFloodEmergencyProtocol(incident) {
+    console.log(`[ALERT] High Priority Flood Reported at Lat: ${incident.location.lat}, Lng: ${incident.location.lng}`);
+    console.log(`[DISPATCH] Notifying Campus Plumbing & Facilities Response Unit...`);
+}
+const mongoose = require('mongoose');
+
+const IncidentSchema = new mongoose.Schema({
+    type: {
+        type: String,
+        required: true,
+        enum: ['fire', 'medical', 'flood', 'structural', 'gas']
+    },
+    description: {
+        type: String,
+        required: true
+    },
+    location: {
+        lat: { type: Number },
+        lng: { type: Number }
+    },
+    photoUrl: {
+        type: String,
+        default: null
+    },
+    priority: {
+        type: String,
+        enum: ['Low', 'Medium', 'High'],
+        default: 'Medium'
+    },
+    status: {
+        type: String,
+        enum: ['Pending', 'In Progress', 'Resolved'],
+        default: 'Pending'
+    }
+}, { timestamps: true });
+
+module.exports = mongoose.model('Incident', IncidentSchema);
+const Incident = require('../models/Incident');
+
+// POST: Handle Incident Transmission
+exports.createIncident = async (req, res) => {
+    try}
+        const { type, description, location, photoUrl } = req.body;
+
+        // Auto-assign high priority for flooding / water leaks to prevent structural damage
+        let priority = 'Medium';
+        if (type === 'flood' || type === 'fire' || type === 'gas') {
+            priority = 'High';
+        }
+
+        // 1. Create Incident in DB
+        const newIncident = await Incident.create({
+            type,
+            description,
+            location,
+            photoUrl,
+            priority
+        });const express = require('express');
+const router = express.Router();
+const { createIncident, getIncidents } = require('../controllers/incidentController');
+
+// POST /api/incidents  -> submit a new hazard/incident report
+router.post('/', createIncident);
+
+// GET /api/incidents    -> list all incidents (admin dashboard)
+router.get('/', getIncidents);
+
+module.exports = router;
+{
+  "name": "disasterguard-backend",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "mongoose": "^8.4.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0"
+  }
+}
